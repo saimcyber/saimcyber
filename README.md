@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/floci-io/floci/pulls?q=is%3Apr+author%3Asaimcyber+is%3Amerged"><img src="https://img.shields.io/badge/floci-2_merged_PRs-3fb950?style=flat-square&logo=github&logoColor=white" alt="floci: 2 merged PRs" /></a>
+  <a href="https://github.com/floci-io/floci/pulls?q=is%3Apr+author%3Asaimcyber+is%3Amerged"><img src="https://img.shields.io/badge/floci-5_merged_PRs-3fb950?style=flat-square&logo=github&logoColor=white" alt="floci: 5 merged PRs" /></a>
   <br />
   <img src="https://img.shields.io/badge/OCI-Certified_DevOps_Professional-C74634?style=flat-square&logo=oracle&logoColor=white" alt="OCI Certified DevOps Professional" />
   <img src="https://img.shields.io/badge/OCI-Architect_Associate-C74634?style=flat-square&logo=oracle&logoColor=white" alt="OCI Architect Associate" />
@@ -39,14 +39,19 @@ The same discipline goes into every milestone I ship:
 
 ## Open-source contributions
 
-**[floci](https://github.com/floci-io/floci)** (open-source local AWS emulator): 2 merged
+**[floci](https://github.com/floci-io/floci)** (open-source local AWS emulator): 5 merged
 
-| Area | What was broken | PR |
+Floci's outbound HTTPS clients trusted only the roots built into the binary, so any endpoint behind a private CA failed the TLS handshake. I owned the fix end to end: one trust setting, rolled out service by service, then refactored so every client shares it.
+
+| Area | What changed | PR |
 |---|---|---|
-| EventBridge | API destinations couldn't deliver to an endpoint whose certificate came from a private CA, because Floci's HTTPS clients trusted only the roots built into the binary. Added `FLOCI_TLS_EXTRA_CA_PATH` and assembled outbound trust in one place, so JWT authorizers and AppSync OIDC accept those CAs too | [#7850](https://github.com/floci-io/floci/pull/7850) |
+| EventBridge | API destinations couldn't reach a private-CA endpoint. Added `FLOCI_TLS_EXTRA_CA_PATH` and assembled outbound trust in one place, so JWT authorizers and AppSync OIDC accept those CAs too | [#7850](https://github.com/floci-io/floci/pull/7850) |
 | SNS | HTTPS subscriptions to a private-CA endpoint failed for the same reason; they now share the same trust | [#8063](https://github.com/floci-io/floci/pull/8063) |
+| API Gateway | HTTP and HTTP_PROXY integrations now trust the extra CAs across REST, HTTP and WebSocket APIs, with hostname verification kept on | [#8285](https://github.com/floci-io/floci/pull/8285) |
+| Core | The extra-CA setup was repeated in four client builders and five tests; replaced with one shared builder, no behaviour change | [#8629](https://github.com/floci-io/floci/pull/8629) |
+| API Gateway | Follow-up cleanup the maintainer flagged in review of #8629 | [#8712](https://github.com/floci-io/floci/pull/8712) |
 
-For #7850 I traced the failure to the HTTP client, proposed a design on the issue, agreed the scope with the maintainers, and tested against a local HTTPS server with a throwaway CA.
+Each change started on the issue: I traced the failing client, proposed a design, agreed the scope with the maintainers, and tested against a local HTTPS server with a throwaway CA.
 
 ## Palisade, by the numbers
 
@@ -73,14 +78,16 @@ Shipped in six acceptance-tested milestones, Sep to Nov 2026.
 | Clicking through the AWS console doesn't scale or audit | **[AWS-Learning-Journey](https://github.com/saimcyber/AWS-Learning-Journey)**: VPC with public/private subnets and NAT, ALB + ASG, private RDS, SNS → SQS fan-out, Lambda | Infrastructure that is reviewed, versioned and rebuilt from code |
 | Juniors don't know what to learn next in cloud security | **[cloud-security-roadmap](https://github.com/saimcyber/cloud-security-roadmap)**: a 26-week, gate-driven path of hands-on labs | A clear route from fundamentals to DevSecOps work |
 | A monolith can't isolate access per service | **AwareNet** (private): 10+ Python microservices in Docker behind a REST gateway with JWT and RBAC | Each service is independently deployed and access-controlled |
+| A storage admin shouldn't be able to read tenant files | **[stratus-cloud](https://github.com/saimcyber/stratus-cloud)** (team project): a KMS with a Root KEK → CMK → DEK hierarchy, browser-side AES-256-GCM, an untrusted object store, key rotation, crypto-shredding and a 5-attack security lab | Storage only ever sees ciphertext; 25 of 25 cross-tenant attempts blocked under load |
 | An off-grid solar system fails silently | **[solarwatch](https://github.com/saimcyber/solarwatch)**: polls the inverter and sends an hourly heartbeat and alerts to WhatsApp | Problems surface on my phone, not when the lights go out |
 
 ## Focus areas
 
 - **Software supply chain security**: scanning, signing, SBOMs and admission control.
+- **Cloud cryptography**: envelope encryption, key hierarchies, rotation and TLS trust.
 - **Platform engineering on Kubernetes**: GitOps, policy-as-code and observability that pages on the right thing.
 - **Cloud infrastructure as code**: AWS in Terraform with least-privilege IAM by default.
-- **Open source in the cloud tooling I use**: fixing real bugs upstream, starting with floci.
+- **Open source in the cloud tooling I use**: fixing real bugs upstream, starting with TLS trust in floci.
 
 <p>
   <img src="https://img.shields.io/badge/AWS-232F3E?style=flat-square&logo=amazonwebservices&logoColor=white" alt="AWS" />
