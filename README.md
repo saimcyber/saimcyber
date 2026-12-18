@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/banner.svg" alt="Saim Zaib · Cloud · DevOps · DevSecOps Engineer" width="100%" />
+  <img src="./assets/profile-banner.svg" alt="Saim Zaib · Cloud · DevOps · DevSecOps Engineer" width="100%" />
 </p>
 
 <p align="center">
